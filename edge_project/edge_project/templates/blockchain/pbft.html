@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}PBFT Consensus — EdgeChain{% endblock %}
+{% block page_title %}PBFT Consensus{% endblock %}
+{% block page_subtitle %}Practical Byzantine Fault Tolerance monitoring and analytics{% endblock %}
+{% block content %}
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+    <div class="stat-card">
+        <div class="stat-icon ic-purple"><i class="fas fa-rotate"></i></div>
+        <div class="stat-val">{{ stats.total }}</div>
+        <div class="stat-lbl">Total Rounds</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon ic-green"><i class="fas fa-circle-check"></i></div>
+        <div class="stat-val" style="color:#34d399;">{{ stats.completed }}</div>
+        <div class="stat-lbl">Completed</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon ic-red"><i class="fas fa-circle-xmark"></i></div>
+        <div class="stat-val" style="color:#f87171;">{{ stats.failed }}</div>
+        <div class="stat-lbl">Failed</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon ic-cyan"><i class="fas fa-stopwatch"></i></div>
+        <div class="stat-val" style="color:#22d3ee;">{{ stats.avg_time }}<span style="font-size:1rem;">ms</span></div>
+        <div class="stat-lbl">Avg Consensus Time</div>
+    </div>
+</div>
+
+<div class="card-g">
+    <div class="sec-head">PBFT Consensus Log</div>
+    <table class="tbl">
+        <thead>
+            <tr>
+                <th>Block</th><th>Round</th><th>Status</th><th>Node Count</th>
+                <th>Votes</th><th>Vote Progress</th><th>Time (ms)</th><th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for c in consensus_list %}
+        <tr>
+            <td><a href="{% url 'blockchain:block_detail' c.block.pk %}" style="color:#8b5cf6;font-weight:700;text-decoration:none;">#{{ c.block.index }}</a></td>
+            <td style="color:#f1f5f9;font-weight:600;">{{ c.round_number }}</td>
+            <td>
+                <span class="bdg {% if c.status == 'completed' %}bdg-completed{% elif c.status == 'failed' %}bdg-failed{% else %}bdg-processing{% endif %}">
+                    {{ c.status|title }}
+                </span>
+            </td>
+            <td style="color:#64748b;">{{ c.total_nodes }} nodes</td>
+            <td><span style="color:#34d399;font-weight:700;">{{ c.votes_received }}</span><span style="color:#4b5563;">/{{ c.total_nodes }}</span></td>
+            <td style="width:120px;">
+                <div class="prog-wrap">
+                    <div class="prog-bar {% if c.status == 'completed' %}pb-green{% else %}pb-red{% endif %}" 
+                         style="width:{% widthratio c.votes_received c.total_nodes 100 %}%;"></div>
+                </div>
+            </td>
+            <td style="color:#22d3ee;font-weight:600;">{{ c.consensus_time_ms }}</td>
+            <td style="color:#4b5563;font-size:.75rem;">{{ c.created_at|date:"M d, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;color:#4b5563;padding:36px;">No consensus records.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

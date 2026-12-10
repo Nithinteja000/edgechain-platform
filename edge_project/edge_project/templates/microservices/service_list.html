@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Microservices — EdgeChain{% endblock %}
+{% block page_title %}Microservices{% endblock %}
+{% block page_subtitle %}Kubernetes container orchestration and deployment management{% endblock %}
+{% block content %}
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+    <div class="stat-card">
+        <div class="stat-icon ic-purple"><i class="fab fa-docker"></i></div>
+        <div class="stat-val">{{ stats.total }}</div>
+        <div class="stat-lbl">Total Services</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon ic-green"><i class="fas fa-play"></i></div>
+        <div class="stat-val" style="color:#34d399;">{{ stats.running }}</div>
+        <div class="stat-lbl">Running</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon ic-blue"><i class="fas fa-stop"></i></div>
+        <div class="stat-val" style="color:#60a5fa;">{{ stats.stopped }}</div>
+        <div class="stat-lbl">Stopped</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon ic-red"><i class="fas fa-triangle-exclamation"></i></div>
+        <div class="stat-val" style="color:#f87171;">{{ stats.error }}</div>
+        <div class="stat-lbl">Error</div>
+    </div>
+</div>
+
+<div class="card-g">
+    <div class="sec-head">Container Services</div>
+    <table class="tbl">
+        <thead>
+            <tr>
+                <th>Service Name</th><th>Docker Image</th><th>Version</th>
+                <th>Replicas</th><th>Namespace</th><th>Resources</th>
+                <th>Status</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for svc in services %}
+        <tr>
+            <td>
+                <a href="{% url 'microservices:service_detail' svc.pk %}" style="color:#f1f5f9;font-weight:700;text-decoration:none;">
+                    {{ svc.name }}
+                </a>
+                <div style="font-size:.7rem;color:#4b5563;margin-top:2px;">{{ svc.description|truncatechars:35 }}</div>
+            </td>
+            <td><span class="mono">{{ svc.image }}</span></td>
+            <td style="color:#8b5cf6;font-weight:600;">v{{ svc.version }}</td>
+            <td>
+                <span style="color:#fbbf24;font-weight:700;">{{ svc.replicas }}</span>
+                <span style="color:#4b5563;">/{{ svc.desired_replicas }}</span>
+            </td>
+            <td style="color:#64748b;font-size:.8rem;">{{ svc.namespace }}</td>
+            <td style="font-size:.75rem;color:#64748b;">
+                <div>CPU {{ svc.cpu_request }}→{{ svc.cpu_limit }}</div>
+                <div>MEM {{ svc.memory_request }}→{{ svc.memory_limit }}</div>
+            </td>
+            <td><span class="bdg bdg-{{ svc.status }}">{{ svc.status|title }}</span></td>
+            <td style="display:flex;gap:6px;">
+                <a href="{% url 'microservices:service_detail' svc.pk %}" class="btn-g btn-outline-g btn-sm-g">
+                    <i class="fas fa-eye"></i>
+                </a>
+                <form method="post" action="{% url 'microservices:toggle' svc.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn-g btn-sm-g {% if svc.status == 'running' %}btn-danger-g{% else %}btn-success-g{% endif %}">
+                        <i class="fas {% if svc.status == 'running' %}fa-stop{% else %}fa-play{% endif %}"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;color:#4b5563;padding:36px;">No services deployed.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

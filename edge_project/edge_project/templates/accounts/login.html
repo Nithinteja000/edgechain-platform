@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Login — EdgeChain{% endblock %}
+{% block auth_content %}
+<div style="min-height:100vh; display:flex; align-items:center; justify-content:center;
+     background: radial-gradient(ellipse at 30% 20%, rgba(124,58,237,.18) 0%, transparent 55%),
+                 radial-gradient(ellipse at 80% 80%, rgba(6,182,212,.12) 0%, transparent 50%),
+                 #0a0a14;">
+    <div style="width:100%; max-width:420px; padding:20px;">
+
+        <!-- Logo -->
+        <div style="text-align:center; margin-bottom:32px;">
+            <div style="width:56px;height:56px;background:linear-gradient(135deg,#7c3aed,#06b6d4);
+                        border-radius:14px;display:flex;align-items:center;justify-content:center;
+                        margin:0 auto 14px;box-shadow:0 0 30px rgba(124,58,237,.5);">
+                <i class="fas fa-network-wired" style="font-size:1.4rem;color:#fff;"></i>
+            </div>
+            <div style="font-size:1.3rem;font-weight:800;color:#f1f5f9;">EdgeChain Platform</div>
+            <div style="font-size:.8rem;color:#64748b;margin-top:4px;">Secure Edge Computing & Blockchain</div>
+        </div>
+
+        <!-- Card -->
+        <div style="background:#12121f;border:1px solid rgba(124,58,237,.22);border-radius:16px;padding:32px;
+                    box-shadow:0 24px 60px rgba(0,0,0,.5);">
+            <div style="font-size:.95rem;font-weight:700;color:#f1f5f9;margin-bottom:22px;">Sign In</div>
+            <form method="post">
+                {% csrf_token %}
+                <div style="margin-bottom:16px;">
+                    <label class="form-label">Username</label>
+                    {{ form.username }}
+                </div>
+                <div style="margin-bottom:22px;">
+                    <label class="form-label">Password</label>
+                    {{ form.password }}
+                </div>
+                <button type="submit" class="btn-g btn-primary-g" style="width:100%;justify-content:center;padding:10px;">
+                    <i class="fas fa-right-to-bracket"></i> Sign In
+                </button>
+                {% if form.errors %}
+                <div style="margin-top:12px;color:#f87171;font-size:.78rem;text-align:center;">
+                    <i class="fas fa-triangle-exclamation me-1"></i>Invalid credentials. Try again.
+                </div>
+                {% endif %}
+            </form>
+            <hr class="div-g" style="margin:20px 0;">
+            <p style="text-align:center;font-size:.8rem;color:#64748b;">
+                No account? <a href="{% url 'accounts:register' %}" style="color:#8b5cf6;font-weight:600;">Register here</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

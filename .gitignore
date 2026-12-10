@@ -1,0 +1,36 @@
+# Non-code / large media & report files (only push code)
+Screen_Record.mp4
+*.mp4
+*.docx
+*.doc
+~$*.docx
+~$*.doc
+Screeshots/
+Screenshots/
+
+# Duplicate nested project folder
+Integration and Optimization Strategy/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python / Django artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+
+# Environment variables & secrets
+.env
+.env.local
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

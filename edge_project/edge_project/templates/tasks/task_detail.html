@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Task #{{ task.id }} — EdgeChain{% endblock %}
+{% block page_title %}Task #{{ task.id }}{% endblock %}
+{% block page_subtitle %}{{ task.title }}{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+
+    <div>
+        <!-- Header card -->
+        <div class="card-g mb-4">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                <div style="font-size:1.05rem;font-weight:700;color:#f1f5f9;">{{ task.title }}</div>
+                <span class="bdg bdg-{{ task.status }}" style="font-size:.75rem;padding:5px 12px;">{{ task.status|title }}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Task Type</div>
+                    <div style="color:#f1f5f9;font-weight:600;font-size:.85rem;">{{ task.get_task_type_display }}</div>
+                </div>
+                <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Priority</div>
+                    <span class="bdg bdg-{{ task.priority }}">{{ task.priority|title }}</span>
+                </div>
+                <div style="background:rgba(16,185,129,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Latency</div>
+                    <div style="color:#34d399;font-weight:700;font-size:1.1rem;">{% if task.latency_ms %}{{ task.latency_ms }}ms{% else %}—{% endif %}</div>
+                </div>
+                <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Edge Server</div>
+                    <div style="color:#f1f5f9;font-weight:600;font-size:.85rem;">{{ task.edge_server.name|default:"Unassigned" }}</div>
+                </div>
+                <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Submitted</div>
+                    <div style="color:#f1f5f9;font-size:.82rem;">{{ task.submitted_at|date:"M d, Y H:i" }}</div>
+                </div>
+                <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Completed</div>
+                    <div style="color:#f1f5f9;font-size:.82rem;">{{ task.completed_at|date:"M d, Y H:i"|default:"—" }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if task.result_summary %}
+        <div class="card-g">
+            <div class="sec-head">Result Summary</div>
+            <div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:10px;padding:16px;
+                        font-size:.85rem;color:#94a3b8;line-height:1.7;">
+                <i class="fas fa-circle-check me-2" style="color:#34d399;"></i>{{ task.result_summary }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right sidebar -->
+    <div>
+        <div class="card-g mb-4">
+            <div class="sec-head">Security Details</div>
+            <div class="info-row">
+                <span class="info-key">Encryption</span>
+                <span class="mono">{{ task.encryption_method }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">ZKP</span>
+                {% if task.zkp_enabled %}
+                <span style="color:#34d399;font-size:.8rem;font-weight:600;"><i class="fas fa-check me-1"></i>Enabled</span>
+                {% else %}
+                <span style="color:#4b5563;font-size:.8rem;">Disabled</span>
+                {% endif %}
+            </div>
+            <div class="info-row">
+                <span class="info-key">ABE</span>
+                {% if task.abe_enabled %}
+                <span style="color:#34d399;font-size:.8rem;font-weight:600;"><i class="fas fa-check me-1"></i>Enabled</span>
+                {% else %}
+                <span style="color:#4b5563;font-size:.8rem;">Disabled</span>
+                {% endif %}
+            </div>
+            <div class="info-row">
+                <span class="info-key">Payload</span>
+                <span class="info-val">{{ task.payload_size }} MB</span>
+            </div>
+        </div>
+
+        {% if task.block %}
+        <div class="card-g">
+            <div class="sec-head">Blockchain Record</div>
+            <div class="info-row">
+                <span class="info-key">Block</span>
+                <a href="{% url 'blockchain:block_detail' task.block.pk %}" style="color:#8b5cf6;font-weight:700;">#{{ task.block.index }}</a>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:.68rem;color:#4b5563;margin-bottom:5px;">HASH</div>
+                <div class="mono" style="word-break:break-all;font-size:.68rem;">{{ task.block.hash|slice:":32" }}…</div>
+            </div>
+            <div style="margin-top:10px;">
+                <span style="color:#34d399;font-size:.78rem;font-weight:600;">
+                    <i class="fas fa-check-circle me-1"></i>Immutably recorded
+                </span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

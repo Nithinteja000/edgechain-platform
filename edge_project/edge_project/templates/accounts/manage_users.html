@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block page_title %}Manage Users{% endblock %}
+{% block page_subtitle %}All registered users in the system{% endblock %}
+{% block content %}
+
+<div class="card-g">
+    <div class="sec-head">All Users</div>
+    <table class="tbl">
+        <thead>
+            <tr>
+                <th>#</th><th>Username</th><th>Email</th><th>Role</th>
+                <th>Vehicle ID</th><th>Device Type</th><th>Joined</th><th>Tasks</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td style="color:#4b5563;">{{ u.id }}</td>
+            <td>
+                <div style="display:flex;align-items:center;gap:9px;">
+                    <div style="width:28px;height:28px;background:linear-gradient(135deg,#7c3aed,#06b6d4);
+                                border-radius:7px;display:flex;align-items:center;justify-content:center;
+                                font-weight:800;font-size:.72rem;color:#fff;flex-shrink:0;">
+                        {{ u.username|first|upper }}
+                    </div>
+                    <span style="color:#f1f5f9;font-weight:600;">{{ u.username }}</span>
+                </div>
+            </td>
+            <td style="color:#64748b;font-size:.8rem;">{{ u.email }}</td>
+            <td>
+                <span class="bdg {% if u.role == 'admin' %}bdg-active{% else %}bdg-processing{% endif %}">
+                    {{ u.role|title }}
+                </span>
+            </td>
+            <td style="color:#64748b;font-size:.8rem;">{{ u.vehicle_id|default:"—" }}</td>
+            <td style="color:#64748b;font-size:.8rem;">{{ u.device_type|default:"—" }}</td>
+            <td style="color:#4b5563;font-size:.75rem;">{{ u.created_at|date:"M d, Y" }}</td>
+            <td style="color:#8b5cf6;font-weight:700;">{{ u.tasks.count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;color:#4b5563;padding:30px;">No users found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ service.name }} — EdgeChain{% endblock %}
+{% block page_title %}{{ service.name }}{% endblock %}
+{% block page_subtitle %}{{ service.description }}{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+
+    <div>
+        <div class="card-g mb-4">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                <div class="sec-head" style="margin-bottom:0;">Service Configuration</div>
+                <span class="bdg bdg-{{ service.status }}">{{ service.status|title }}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+                <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Docker Image</div>
+                    <div class="mono" style="font-size:.75rem;">{{ service.image }}</div>
+                </div>
+                <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Version</div>
+                    <div style="color:#8b5cf6;font-weight:700;font-size:.95rem;">v{{ service.version }}</div>
+                </div>
+                <div style="background:rgba(245,158,11,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Replicas</div>
+                    <div style="color:#fbbf24;font-weight:700;font-size:1.1rem;">{{ service.replicas }}<span style="color:#4b5563;font-size:.8rem;">/{{ service.desired_replicas }}</span></div>
+                </div>
+                <div style="background:rgba(6,182,212,.07);border-radius:10px;padding:14px;">
+                    <div style="font-size:.68rem;color:#4b5563;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;">Namespace</div>
+                    <div style="color:#22d3ee;font-weight:600;font-size:.88rem;">{{ service.namespace }}</div>
+                </div>
+            </div>
+
+            <div class="sec-head" style="margin-top:4px;">Resource Limits</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+                <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-size:.65rem;color:#4b5563;">CPU Request</div>
+                    <div style="color:#34d399;font-weight:700;margin-top:4px;">{{ service.cpu_request }}</div>
+                </div>
+                <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-size:.65rem;color:#4b5563;">CPU Limit</div>
+                    <div style="color:#f87171;font-weight:700;margin-top:4px;">{{ service.cpu_limit }}</div>
+                </div>
+                <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-size:.65rem;color:#4b5563;">MEM Request</div>
+                    <div style="color:#34d399;font-weight:700;margin-top:4px;">{{ service.memory_request }}</div>
+                </div>
+                <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-size:.65rem;color:#4b5563;">MEM Limit</div>
+                    <div style="color:#f87171;font-weight:700;margin-top:4px;">{{ service.memory_limit }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="card-g">
+            <div class="sec-head">Deployment Logs</div>
+            {% for log in logs %}
+            <div class="log-entry {% if log.success %}log-ok{% else %}log-err{% endif %}">
+                <div class="log-action">{{ log.action }} <span style="color:#4b5563;font-weight:400;">by</span> {{ log.performed_by }}</div>
+                <div class="log-msg">{{ log.message }}</div>
+                <div class="log-time"><i class="fas fa-clock me-1"></i>{{ log.timestamp|date:"M d, Y H:i:s" }}</div>
+            </div>
+            {% empty %}
+            <div style="text-align:center;padding:24px 0;color:#4b5563;">
+                <i class="fas fa-scroll" style="font-size:1.3rem;margin-bottom:8px;display:block;"></i>
+                <span style="font-size:.8rem;">No deployment logs</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

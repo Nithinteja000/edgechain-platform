@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Register — EdgeChain{% endblock %}
+{% block auth_content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;
+     background: radial-gradient(ellipse at 70% 20%, rgba(6,182,212,.14) 0%, transparent 50%),
+                 radial-gradient(ellipse at 20% 80%, rgba(124,58,237,.16) 0%, transparent 50%),
+                 #0a0a14;">
+    <div style="width:100%;max-width:520px;padding:20px;">
+
+        <div style="text-align:center;margin-bottom:28px;">
+            <div style="width:52px;height:52px;background:linear-gradient(135deg,#7c3aed,#06b6d4);
+                        border-radius:13px;display:flex;align-items:center;justify-content:center;
+                        margin:0 auto 12px;box-shadow:0 0 25px rgba(124,58,237,.4);">
+                <i class="fas fa-user-plus" style="font-size:1.2rem;color:#fff;"></i>
+            </div>
+            <div style="font-size:1.2rem;font-weight:800;color:#f1f5f9;">Create Account</div>
+            <div style="font-size:.78rem;color:#64748b;margin-top:3px;">Join the EdgeChain network</div>
+        </div>
+
+        <div style="background:#12121f;border:1px solid rgba(124,58,237,.22);border-radius:16px;padding:32px;
+                    box-shadow:0 24px 60px rgba(0,0,0,.5);">
+            <form method="post">
+                {% csrf_token %}
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div style="grid-column:1/-1;">
+                        <label class="form-label">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div style="grid-column:1/-1;">
+                        <label class="form-label">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div>
+                        <label class="form-label">Vehicle ID</label>
+                        {{ form.vehicle_id }}
+                    </div>
+                    <div>
+                        <label class="form-label">Device Type</label>
+                        {{ form.device_type }}
+                    </div>
+                    <div>
+                        <label class="form-label">Password</label>
+                        {{ form.password1 }}
+                    </div>
+                    <div>
+                        <label class="form-label">Confirm Password</label>
+                        {{ form.password2 }}
+                    </div>
+                    <div style="grid-column:1/-1;margin-top:6px;">
+                        <button type="submit" class="btn-g btn-primary-g" style="width:100%;justify-content:center;padding:10px;">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </div>
+                </div>
+                {% if form.errors %}
+                <div style="margin-top:12px;">
+                    {% for field in form %}{% for error in field.errors %}
+                    <div style="color:#f87171;font-size:.77rem;margin-bottom:3px;">
+                        <i class="fas fa-circle-xmark me-1"></i>{{ error }}
+                    </div>
+                    {% endfor %}{% endfor %}
+                </div>
+                {% endif %}
+            </form>
+            <hr class="div-g" style="margin:20px 0;">
+            <p style="text-align:center;font-size:.8rem;color:#64748b;">
+                Already registered? <a href="{% url 'accounts:login' %}" style="color:#8b5cf6;font-weight:600;">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Block #{{ block.index }} — EdgeChain{% endblock %}
+{% block page_title %}Block #{{ block.index }}{% endblock %}
+{% block page_subtitle %}Detailed blockchain record{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+
+    <div>
+        <div class="card-g mb-4">
+            <div class="sec-head">Block Information</div>
+            <div class="info-row">
+                <span class="info-key">Block Index</span>
+                <span style="color:#8b5cf6;font-weight:700;font-size:1rem;">#{{ block.index }}</span>
+            </div>
+            <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+                <span class="info-key">Block Hash</span>
+                <div class="mono" style="word-break:break-all;font-size:.72rem;padding:8px 12px;border-radius:7px;width:100%;">{{ block.hash }}</div>
+            </div>
+            <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+                <span class="info-key">Previous Hash</span>
+                <div style="font-family:monospace;font-size:.72rem;color:#4b5563;word-break:break-all;background:rgba(255,255,255,.03);padding:8px 12px;border-radius:7px;width:100%;border:1px solid rgba(255,255,255,.06);">{{ block.previous_hash }}</div>
+            </div>
+            <div class="info-row">
+                <span class="info-key">Nonce</span>
+                <span style="color:#fbbf24;font-weight:700;font-family:monospace;">{{ block.nonce }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">Validator Node</span>
+                <span class="info-val">{{ block.validator_node }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">Consensus Method</span>
+                <span class="bdg bdg-processing">{{ block.consensus_method }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">Timestamp</span>
+                <span class="info-val">{{ block.timestamp|date:"M d, Y H:i:s" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">Status</span>
+                {% if block.is_verified %}
+                <span style="color:#34d399;font-weight:600;font-size:.82rem;"><i class="fas fa-check-circle me-1"></i>Verified & Immutable</span>
+                {% else %}
+                <span class="bdg bdg-pending">Pending Verification</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card-g">
+            <div class="sec-head">Block Payload Data</div>
+            <pre style="background:rgba(16,185,129,.04);border:1px solid rgba(16,185,129,.12);
+                        border-radius:10px;padding:16px;color:#34d399;font-size:.78rem;
+                        overflow-x:auto;line-height:1.7;margin:0;">{{ block.data }}</pre>
+        </div>
+    </div>
+
+    <div>
+        <div class="card-g">
+            <div class="sec-head">PBFT Consensus Rounds</div>
+            {% for c in consensus_rounds %}
+            <div style="background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.14);
+                        border-radius:10px;padding:14px;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <span style="font-weight:700;color:#f1f5f9;font-size:.85rem;">Round {{ c.round_number }}</span>
+                    <span class="bdg {% if c.status == 'completed' %}bdg-completed{% else %}bdg-failed{% endif %}">{{ c.status|title }}</span>
+                </div>
+                <div class="info-row" style="padding:5px 0;">
+                    <span style="font-size:.75rem;color:#4b5563;">Votes</span>
+                    <span style="color:#34d399;font-weight:700;font-size:.82rem;">{{ c.votes_received }}/{{ c.total_nodes }}</span>
+                </div>
+                <!-- Vote progress -->
+                <div class="prog-wrap mb-2 mt-1">
+                    <div class="prog-bar pb-green" style="width:{% widthratio c.votes_received c.total_nodes 100 %}%;"></div>
+                </div>
+                <div style="font-size:.73rem;color:#4b5563;">
+                    <i class="fas fa-stopwatch me-1"></i>{{ c.consensus_time_ms }}ms
+                </div>
+            </div>
+            {% empty %}
+            <p style="color:#4b5563;font-size:.82rem;text-align:center;padding:20px 0;">No consensus records.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
