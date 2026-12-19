@@ -94,6 +94,7 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
+    'edge_project.bootstrap.VercelDemoDatabaseMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -128,6 +129,7 @@ DATABASE_URL = (
     or os.environ.get('POSTGRES_URL')
     or os.environ.get('PRISMA_DATABASE_URL')
 )
+VERCEL_SQLITE_FALLBACK = False
 
 if DATABASE_URL:
     try:
@@ -160,6 +162,15 @@ if DATABASE_URL:
                 'OPTIONS': {'sslmode': qs['sslmode'][0]} if 'sslmode' in qs else {},
             }
         }
+elif os.environ.get('VERCEL'):
+    VERCEL_SQLITE_FALLBACK = True
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': Path('/tmp/edgechain.sqlite3'),
+        }
+    }
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 else:
     DB_ENGINE = os.environ.get('DB_ENGINE', 'django.db.backends.mysql')
 
@@ -212,6 +223,9 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').is_dir() else []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+if os.environ.get('VERCEL') and not STATIC_ROOT.is_dir():
+    STATIC_ROOT = Path('/tmp/staticfiles')
+    STATIC_ROOT.mkdir(parents=True, exist_ok=True)
 WHITENOISE_USE_FINDERS = True
 
 MEDIA_URL = '/media/'

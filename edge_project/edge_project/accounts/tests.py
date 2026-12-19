@@ -67,3 +67,19 @@ class AccountsTests(TestCase):
         self.client.force_login(self.admin)
         res_admin = self.client.get(reverse('accounts:manage_users'))
         self.assertEqual(res_admin.status_code, 200)
+
+    def test_seed_demo_data_populates_on_empty_db(self):
+        from edge_project.bootstrap import _seed_demo_data
+        from tasks.models import Task
+        from edge_nodes.models import EdgeNode
+        from microservices.models import MicroService
+        from blockchain.models import Block
+
+        CustomUser.objects.all().delete()
+        _seed_demo_data()
+        self.assertTrue(CustomUser.objects.filter(username='admin', role='admin').exists())
+        self.assertTrue(CustomUser.objects.filter(username='user1', role='user').exists())
+        self.assertGreater(EdgeNode.objects.count(), 0)
+        self.assertGreater(Task.objects.count(), 0)
+        self.assertGreater(Block.objects.count(), 0)
+        self.assertGreater(MicroService.objects.count(), 0)
