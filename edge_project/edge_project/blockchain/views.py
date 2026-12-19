@@ -2,6 +2,7 @@ import json
 import random
 
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
@@ -69,45 +70,55 @@ def pbft_dashboard(request):
 
 
 def create_block_for_task(task):
-    """Called from signals — creates a block + PBFT record for a completed task."""
-    last_block = Block.objects.order_by('-index').first()
-    prev_hash  = last_block.hash if last_block else '0' * 64
-    new_index  = (last_block.index + 1) if last_block else 1
+    """Called from signals — atomically creates a block + PBFT record for a completed task."""
+    for attempt in range(5):
+        try:
+            with transaction.atomic():
+                existing = Block.objects.filter(task=task).first()
+                if existing is not None:
+                    return existing
 
-    nonce = random.randint(1000, 9999)
-    data  = {
-        'task_id':    task.id,
-        'user':       task.user.username,
-        'task_type':  task.task_type,
-        'status':     task.status,
-        'latency_ms': task.latency_ms,
-        'encryption': task.encryption_method,
-        'zkp':        task.zkp_enabled,
-        'abe':        task.abe_enabled,
-    }
+                last_block = Block.objects.select_for_update().order_by('-index').first()
+                prev_hash = last_block.hash if last_block else '0' * 64
+                new_index = (last_block.index + 1) if last_block else 1
 
-    block = Block.objects.create(
-        index=new_index,
-        task=task,
-        data=data,
-        previous_hash=prev_hash,
-        hash='',
-        nonce=nonce,
-        validator_node=f'Node-{random.randint(1, 4)}',
-        consensus_method='PBFT',
-        is_verified=True,
-    )
-    block.hash = block.calculate_hash()
-    block.save(update_fields=['hash'])
+                nonce = random.randint(1000, 9999)
+                data = {
+                    'task_id':    task.id,
+                    'user':       task.user.username,
+                    'task_type':  task.task_type,
+                    'status':     task.status,
+                    'latency_ms': task.latency_ms,
+                    'encryption': task.encryption_method,
+                    'zkp':        task.zkp_enabled,
+                    'abe':        task.abe_enabled,
+                }
 
-    PBFTConsensus.objects.create(
-        block            = block,
-        round_number     = 1,
-        status           = 'completed',
-        total_nodes      = 4,
-        votes_received   = 3,
-        consensus_time_ms = round(random.uniform(20, 200), 2),
-        completed_at     = timezone.now(),
-    )
+                block = Block.objects.create(
+                    index=new_index,
+                    task=task,
+                    data=data,
+                    previous_hash=prev_hash,
+                    hash='',
+                    nonce=nonce,
+                    validator_node=f'Node-{random.randint(1, 4)}',
+                    consensus_method='PBFT',
+                    is_verified=True,
+                )
+                block.hash = block.calculate_hash()
+                block.save(update_fields=['hash'])
 
-    return block
+                PBFTConsensus.objects.create(
+                    block=block,
+                    round_number=1,
+                    status='completed',
+                    total_nodes=4,
+                    votes_received=3,
+                    consensus_time_ms=round(random.uniform(20, 200), 2),
+                    completed_at=timezone.now(),
+                )
+
+                return block
+        except IntegrityError:
+            if attempt == 4:
+                raise

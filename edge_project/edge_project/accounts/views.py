@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import IntegrityError
 from .decorators import admin_required
 from .forms import RegisterForm
 from .models import CustomUser
@@ -30,21 +31,24 @@ def _get_or_create_role_user(role):
         return user
 
     username = preferred_username if not CustomUser.objects.filter(username=preferred_username).exists() else f'demo_{role}'
-    if role == 'admin':
-        return CustomUser.objects.create_superuser(
+    try:
+        if role == 'admin':
+            return CustomUser.objects.create_superuser(
+                username=username,
+                email='admin@edgechain.com',
+                password=None,
+                role='admin',
+            )
+        return CustomUser.objects.create_user(
             username=username,
-            email='admin@edgechain.com',
+            email='user1@vehicle.com',
             password=None,
-            role='admin',
+            role='user',
+            vehicle_id='VH-1001',
+            device_type='Autonomous Car',
         )
-    return CustomUser.objects.create_user(
-        username=username,
-        email='user1@vehicle.com',
-        password=None,
-        role='user',
-        vehicle_id='VH-1001',
-        device_type='Autonomous Car',
-    )
+    except IntegrityError:
+        return CustomUser.objects.filter(role=role, is_active=True).order_by('id').first()
 
 def login_view(request):
     if request.method == 'POST':

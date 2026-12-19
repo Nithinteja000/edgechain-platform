@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -76,19 +77,21 @@ def simulate_task_completion(task):
 @require_POST
 @login_required
 def task_retry(request, pk):
-    if request.user.role == 'admin':
-        task = get_object_or_404(Task, pk=pk)
-    else:
-        task = get_object_or_404(Task, pk=pk, user=request.user)
+    with transaction.atomic():
+        qs = Task.objects.select_for_update()
+        if request.user.role == 'admin':
+            task = get_object_or_404(qs, pk=pk)
+        else:
+            task = get_object_or_404(qs, pk=pk, user=request.user)
 
-    if task.status != 'completed':
-        if not task.edge_server:
-            servers = EdgeServer.objects.filter(is_active=True).order_by('current_load')
-            if servers.exists():
-                task.edge_server = servers.first()
-        task.started_at = timezone.now()
-        simulate_task_completion(task)
-        messages.success(request, f'Task "{task.title}" processed and verified on blockchain!')
+        if task.status != 'completed':
+            if not task.edge_server:
+                servers = EdgeServer.objects.filter(is_active=True).order_by('current_load')
+                if servers.exists():
+                    task.edge_server = servers.first()
+            task.started_at = timezone.now()
+            simulate_task_completion(task)
+            messages.success(request, f'Task "{task.title}" processed and verified on blockchain!')
     return redirect('tasks:task_detail', pk=task.pk)
 
 @login_required

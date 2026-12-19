@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.db import transaction
 from django.views.decorators.http import require_POST
 from accounts.decorators import admin_required
 from .models import MicroService, DeploymentLog
@@ -27,22 +28,23 @@ def service_detail(request, pk):
 @require_POST
 @admin_required
 def toggle_service(request, pk):
-    service = get_object_or_404(MicroService, pk=pk)
-    if service.status == 'running':
-        service.status = 'stopped'
-        action = 'STOP'
-        msg = f'Service {service.name} stopped.'
-    else:
-        service.status = 'running'
-        action = 'START'
-        msg = f'Service {service.name} started.'
-    service.save()
-    DeploymentLog.objects.create(
-        service=service,
-        action=action,
-        message=msg,
-        performed_by=request.user.username,
-        success=True,
-    )
+    with transaction.atomic():
+        service = get_object_or_404(MicroService.objects.select_for_update(), pk=pk)
+        if service.status == 'running':
+            service.status = 'stopped'
+            action = 'STOP'
+            msg = f'Service {service.name} stopped.'
+        else:
+            service.status = 'running'
+            action = 'START'
+            msg = f'Service {service.name} started.'
+        service.save()
+        DeploymentLog.objects.create(
+            service=service,
+            action=action,
+            message=msg,
+            performed_by=request.user.username,
+            success=True,
+        )
     messages.success(request, msg)
     return redirect('microservices:service_list')

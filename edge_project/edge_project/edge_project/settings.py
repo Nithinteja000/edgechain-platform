@@ -168,6 +168,7 @@ elif os.environ.get('VERCEL'):
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': Path('/tmp/edgechain.sqlite3'),
+            'OPTIONS': {'timeout': 20},
         }
     }
     SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'

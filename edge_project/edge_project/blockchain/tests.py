@@ -52,3 +52,7 @@ class BlockchainTests(TestCase):
         self.assertContains(detail_res, f'Block #{block.index}')
         self.assertContains(detail_res, block.hash)
         self.assertContains(detail_res, 'SHA-256 Match')
+
+        # Repeated calls for the same task stay idempotent without IntegrityError
+        same_block = create_block_for_task(task)
+        self.assertEqual(same_block.pk, block.pk)
