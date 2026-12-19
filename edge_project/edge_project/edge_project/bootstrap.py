@@ -101,7 +101,7 @@ def _seed_demo_data() -> None:
     prev_hash = '0' * 64
     block_idx = 1
     for i, (title, t_type, priority, status, enc) in enumerate(task_specs):
-        owner = user1 if i < 6 else extra_users[i % len(extra_users)]
+        owner = user1 if (i < 6 or i in (7, 9)) else extra_users[i % len(extra_users)]
         srv = servers[i % len(servers)]
         latency = round(rng.uniform(12.0, 95.0), 2) if status == 'completed' else None
         task = Task.objects.create(

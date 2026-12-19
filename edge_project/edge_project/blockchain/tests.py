@@ -49,3 +49,6 @@ class BlockchainTests(TestCase):
         detail_res = self.client.get(reverse('blockchain:block_detail', args=[block.pk]))
         self.assertEqual(detail_res.status_code, 200)
         self.assertTrue(detail_res.context['hash_valid'])
+        self.assertContains(detail_res, f'Block #{block.index}')
+        self.assertContains(detail_res, block.hash)
+        self.assertContains(detail_res, 'SHA-256 Match')

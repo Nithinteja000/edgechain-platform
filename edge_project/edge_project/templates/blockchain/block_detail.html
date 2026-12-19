@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}Block #{{ block.index }} — EdgeChain{% endblock %}
-{% block page_title %}Block #{{ block.index }}{% endblock %}
+{% block title %}Block #{{ blk.index }} — EdgeChain{% endblock %}
+{% block page_title %}Block #{{ blk.index }}{% endblock %}
 {% block page_subtitle %}Detailed blockchain record{% endblock %}
 {% block content %}
 <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
@@ -10,48 +10,48 @@
             <div class="sec-head">Block Information</div>
             <div class="info-row">
                 <span class="info-key">Block Index</span>
-                <span style="color:#8b5cf6;font-weight:700;font-size:1rem;">#{{ block.index }}</span>
+                <span style="color:#8b5cf6;font-weight:700;font-size:1rem;">#{{ blk.index }}</span>
             </div>
             <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
                 <span class="info-key">Block Hash</span>
-                <div class="mono" style="word-break:break-all;font-size:.72rem;padding:8px 12px;border-radius:7px;width:100%;">{{ block.hash }}</div>
+                <div class="mono" style="word-break:break-all;font-size:.72rem;padding:8px 12px;border-radius:7px;width:100%;">{{ blk.hash }}</div>
             </div>
             <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
                 <span class="info-key">Previous Hash</span>
-                <div style="font-family:monospace;font-size:.72rem;color:#4b5563;word-break:break-all;background:rgba(255,255,255,.03);padding:8px 12px;border-radius:7px;width:100%;border:1px solid rgba(255,255,255,.06);">{{ block.previous_hash }}</div>
+                <div style="font-family:monospace;font-size:.72rem;color:#4b5563;word-break:break-all;background:rgba(255,255,255,.03);padding:8px 12px;border-radius:7px;width:100%;border:1px solid rgba(255,255,255,.06);">{{ blk.previous_hash }}</div>
             </div>
             <div class="info-row">
                 <span class="info-key">Nonce</span>
-                <span style="color:#fbbf24;font-weight:700;font-family:monospace;">{{ block.nonce }}</span>
+                <span style="color:#fbbf24;font-weight:700;font-family:monospace;">{{ blk.nonce }}</span>
             </div>
             <div class="info-row">
                 <span class="info-key">Validator Node</span>
-                <span class="info-val">{{ block.validator_node }}</span>
+                <span class="info-val">{{ blk.validator_node }}</span>
             </div>
             <div class="info-row">
                 <span class="info-key">Consensus Method</span>
-                <span class="bdg bdg-processing">{{ block.consensus_method }}</span>
+                <span class="bdg bdg-processing">{{ blk.consensus_method }}</span>
             </div>
             <div class="info-row">
                 <span class="info-key">Timestamp</span>
-                <span class="info-val">{{ block.timestamp|date:"M d, Y H:i:s" }}</span>
+                <span class="info-val">{{ blk.timestamp|date:"M d, Y H:i:s" }}</span>
             </div>
             <div class="info-row">
                 <span class="info-key">Status</span>
-                {% if block.is_verified and hash_valid %}
+                {% if blk.is_verified and hash_valid %}
                 <span style="color:#34d399;font-weight:600;font-size:.82rem;"><i class="fas fa-check-circle me-1"></i>Verified &amp; Immutable (SHA-256 Match)</span>
-                {% elif block.is_verified %}
+                {% elif blk.is_verified %}
                 <span style="color:#fbbf24;font-weight:600;font-size:.82rem;"><i class="fas fa-triangle-exclamation me-1"></i>Hash Mismatch</span>
                 {% else %}
                 <span class="bdg bdg-pending">Pending Verification</span>
                 {% endif %}
             </div>
-            {% if block.task %}
-            {% if user.role == 'admin' or block.task.user_id == user.id %}
+            {% if blk.task %}
+            {% if user.role == 'admin' or blk.task.user_id == user.id %}
             <div class="info-row">
                 <span class="info-key">Linked Task</span>
-                <a href="{% url 'tasks:task_detail' block.task.pk %}" style="color:#8b5cf6;font-weight:700;text-decoration:none;">
-                    Task #{{ block.task.id }} — {{ block.task.title|truncatechars:28 }}
+                <a href="{% url 'tasks:task_detail' blk.task.pk %}" style="color:#8b5cf6;font-weight:700;text-decoration:none;">
+                    Task #{{ blk.task.id }} — {{ blk.task.title|truncatechars:28 }}
                 </a>
             </div>
             {% endif %}

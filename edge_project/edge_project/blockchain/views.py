@@ -36,7 +36,7 @@ def block_detail(request, pk):
     consensus_rounds = block.consensus_rounds.all()
     hash_valid       = block.hash == block.calculate_hash()
     return render(request, 'blockchain/block_detail.html', {
-        'block':            block,
+        'blk':              block,
         'consensus_rounds': consensus_rounds,
         'block_data_json':  json.dumps(block.data, indent=2),
         'hash_valid':       hash_valid,
