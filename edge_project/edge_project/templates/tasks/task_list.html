@@ -35,8 +35,17 @@
 
 <!-- Table -->
 <div class="card-g">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-        <div class="sec-head" style="margin-bottom:0;">All Tasks</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="sec-head" style="margin-bottom:0;">All Tasks</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a href="{% url 'tasks:task_list' %}" class="btn-g btn-sm-g {% if not active_status %}btn-primary-g{% else %}btn-outline-g{% endif %}">All</a>
+                <a href="?status=completed" class="btn-g btn-sm-g {% if active_status == 'completed' %}btn-primary-g{% else %}btn-outline-g{% endif %}">Completed</a>
+                <a href="?status=processing" class="btn-g btn-sm-g {% if active_status == 'processing' %}btn-primary-g{% else %}btn-outline-g{% endif %}">Processing</a>
+                <a href="?status=pending" class="btn-g btn-sm-g {% if active_status == 'pending' %}btn-primary-g{% else %}btn-outline-g{% endif %}">Pending</a>
+                <a href="?status=failed" class="btn-g btn-sm-g {% if active_status == 'failed' %}btn-primary-g{% else %}btn-outline-g{% endif %}">Failed</a>
+            </div>
+        </div>
         <a href="{% url 'tasks:task_submit' %}" class="btn-g btn-primary-g">
             <i class="fas fa-cloud-upload-alt"></i> Submit New Task
         </a>

@@ -38,19 +38,31 @@
             </div>
             <div class="info-row">
                 <span class="info-key">Status</span>
-                {% if block.is_verified %}
-                <span style="color:#34d399;font-weight:600;font-size:.82rem;"><i class="fas fa-check-circle me-1"></i>Verified & Immutable</span>
+                {% if block.is_verified and hash_valid %}
+                <span style="color:#34d399;font-weight:600;font-size:.82rem;"><i class="fas fa-check-circle me-1"></i>Verified &amp; Immutable (SHA-256 Match)</span>
+                {% elif block.is_verified %}
+                <span style="color:#fbbf24;font-weight:600;font-size:.82rem;"><i class="fas fa-triangle-exclamation me-1"></i>Hash Mismatch</span>
                 {% else %}
                 <span class="bdg bdg-pending">Pending Verification</span>
                 {% endif %}
             </div>
+            {% if block.task %}
+            {% if user.role == 'admin' or block.task.user_id == user.id %}
+            <div class="info-row">
+                <span class="info-key">Linked Task</span>
+                <a href="{% url 'tasks:task_detail' block.task.pk %}" style="color:#8b5cf6;font-weight:700;text-decoration:none;">
+                    Task #{{ block.task.id }} — {{ block.task.title|truncatechars:28 }}
+                </a>
+            </div>
+            {% endif %}
+            {% endif %}
         </div>
 
         <div class="card-g">
             <div class="sec-head">Block Payload Data</div>
             <pre style="background:rgba(16,185,129,.04);border:1px solid rgba(16,185,129,.12);
                         border-radius:10px;padding:16px;color:#34d399;font-size:.78rem;
-                        overflow-x:auto;line-height:1.7;margin:0;">{{ block.data }}</pre>
+                        overflow-x:auto;line-height:1.7;margin:0;">{{ block_data_json }}</pre>
         </div>
     </div>
 

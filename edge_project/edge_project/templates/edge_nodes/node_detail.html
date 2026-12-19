@@ -7,9 +7,14 @@
 
     <div>
         <div class="card-g mb-4">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px;flex-wrap:wrap;">
                 <div class="sec-head" style="margin-bottom:0;">Node Specifications</div>
-                <span class="bdg bdg-{{ node.status }}">{{ node.status|title }}</span>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="bdg bdg-{{ node.status }}" id="nodeStatusBadge">{{ node.status|title }}</span>
+                    <button type="button" class="btn-g btn-outline-g btn-sm-g" id="refreshTelemetryBtn" onclick="refreshNodeTelemetry()">
+                        <i class="fas fa-arrows-rotate"></i> Refresh Telemetry
+                    </button>
+                </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
                 <div style="background:rgba(124,58,237,.07);border-radius:10px;padding:14px;text-align:center;">
@@ -47,25 +52,25 @@
             <div style="margin-bottom:18px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <span style="font-size:.82rem;color:#94a3b8;font-weight:600;">CPU Utilisation</span>
-                    <span style="color:#8b5cf6;font-size:1rem;font-weight:800;">{{ node.cpu_usage }}%</span>
+                    <span id="cpuUsageVal" style="color:#8b5cf6;font-size:1rem;font-weight:800;">{{ node.cpu_usage }}%</span>
                 </div>
                 <div class="prog-wrap" style="height:10px;">
-                    <div class="prog-bar pb-purple" style="width:{{ node.cpu_usage }}%;"></div>
+                    <div id="cpuUsageBar" class="prog-bar pb-purple" style="width:{{ node.cpu_usage }}%;"></div>
                 </div>
             </div>
             <div style="margin-bottom:18px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <span style="font-size:.82rem;color:#94a3b8;font-weight:600;">RAM Utilisation</span>
-                    <span style="color:#22d3ee;font-size:1rem;font-weight:800;">{{ node.ram_usage }}%</span>
+                    <span id="ramUsageVal" style="color:#22d3ee;font-size:1rem;font-weight:800;">{{ node.ram_usage }}%</span>
                 </div>
                 <div class="prog-wrap" style="height:10px;">
-                    <div class="prog-bar pb-cyan" style="width:{{ node.ram_usage }}%;"></div>
+                    <div id="ramUsageBar" class="prog-bar pb-cyan" style="width:{{ node.ram_usage }}%;"></div>
                 </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;">
                 <div style="background:rgba(245,158,11,.07);border-radius:9px;padding:12px;text-align:center;">
                     <i class="fas fa-bolt" style="color:#fbbf24;margin-bottom:5px;display:block;"></i>
-                    <div style="color:#fbbf24;font-weight:700;">{{ node.energy_consumption_w }}W</div>
+                    <div id="energyUsageVal" style="color:#fbbf24;font-weight:700;">{{ node.energy_consumption_w }}W</div>
                     <div style="font-size:.68rem;color:#4b5563;">Power</div>
                 </div>
                 <div style="background:rgba(16,185,129,.07);border-radius:9px;padding:12px;text-align:center;">
@@ -105,4 +110,33 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<form style="display:none;">{% csrf_token %}</form>
+<script>
+async function refreshNodeTelemetry() {
+    const btn = document.getElementById('refreshTelemetryBtn');
+    const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (!btn || !csrfInput) return;
+    btn.disabled = true;
+    try {
+        const res = await fetch("{% url 'edge_nodes:update_load' node.pk %}", {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfInput.value }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('cpuUsageVal').textContent = data.cpu + '%';
+        document.getElementById('cpuUsageBar').style.width = data.cpu + '%';
+        document.getElementById('ramUsageVal').textContent = data.ram + '%';
+        document.getElementById('ramUsageBar').style.width = data.ram + '%';
+        document.getElementById('energyUsageVal').textContent = data.energy + 'W';
+        const badge = document.getElementById('nodeStatusBadge');
+        badge.className = 'bdg bdg-' + data.node_status;
+        badge.textContent = data.node_status.charAt(0).toUpperCase() + data.node_status.slice(1);
+    } finally {
+        btn.disabled = false;
+    }
+}
+</script>
 {% endblock %}

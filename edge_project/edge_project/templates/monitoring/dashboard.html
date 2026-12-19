@@ -66,6 +66,9 @@
     <div class="card-g">
         <div class="sec-head">Tasks by Type</div>
         <canvas id="taskTypeChart" height="220"></canvas>
+        <div id="emptyChartMsg" style="display:none;text-align:center;color:#4b5563;padding:48px 12px;font-size:.82rem;">
+            No task data yet.
+        </div>
     </div>
 
     <!-- Recent tasks table -->
@@ -105,7 +108,9 @@
 <div class="card-g" style="margin-bottom:24px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
         <div class="sec-head" style="margin-bottom:0;">Edge Node Status</div>
+        {% if user.role == 'admin' %}
         <a href="{% url 'edge_nodes:node_list' %}" class="btn-g btn-outline-g btn-sm-g">Manage <i class="fas fa-arrow-right"></i></a>
+        {% endif %}
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
     {% for node in nodes %}
@@ -167,13 +172,15 @@
 {% block extra_js %}
 <script>
 const ctx = document.getElementById('taskTypeChart');
-if (ctx) {
+const chartLabels = {{ chart_labels|safe }};
+const chartData = {{ chart_data|safe }};
+if (ctx && chartData.length > 0) {
     new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: {{ chart_labels|safe }},
+            labels: chartLabels,
             datasets: [{
-                data: {{ chart_data|safe }},
+                data: chartData,
                 backgroundColor: ['#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444','#3b82f6'],
                 borderWidth: 0,
                 hoverOffset: 6,
@@ -187,6 +194,10 @@ if (ctx) {
             }
         }
     });
+} else if (ctx) {
+    ctx.style.display = 'none';
+    const emptyMsg = document.getElementById('emptyChartMsg');
+    if (emptyMsg) emptyMsg.style.display = 'block';
 }
 </script>
 {% endblock %}

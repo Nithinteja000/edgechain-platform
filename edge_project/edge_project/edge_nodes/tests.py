@@ -24,7 +24,12 @@ class EdgeNodesTests(TestCase):
         url = reverse('edge_nodes:update_load', args=[self.node.pk])
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(url).status_code, 405)
-        self.assertEqual(self.client.post(url).status_code, 200)
+        res = self.client.post(url)
+        self.assertEqual(res.status_code, 200)
+        payload = res.json()
+        self.assertEqual(payload['status'], 'updated')
+        self.assertIn('energy', payload)
+        self.assertIn('node_status', payload)
 
         self.client.force_login(self.user)
         self.assertEqual(self.client.post(url).status_code, 403)

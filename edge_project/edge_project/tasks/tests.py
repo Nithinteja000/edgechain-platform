@@ -45,3 +45,25 @@ class TasksTests(TestCase):
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(reverse('tasks:task_detail', args=[task.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse('tasks:task_status', args=[task.pk])).status_code, 200)
+
+    def test_task_filter_and_retry_completes_and_creates_block(self):
+        failed_task = Task.objects.create(
+            user=self.user1,
+            title='Timed Out Task',
+            task_type='sensor_data',
+            status='failed',
+            error_message='Node timeout.',
+        )
+        Task.objects.create(user=self.user1, title='Completed Task', task_type='navigation', status='completed')
+
+        self.client.force_login(self.user1)
+        filtered = self.client.get(reverse('tasks:task_list') + '?status=failed')
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(filtered.context['tasks'].count(), 1)
+
+        res = self.client.post(reverse('tasks:task_retry', args=[failed_task.pk]))
+        self.assertRedirects(res, reverse('tasks:task_detail', args=[failed_task.pk]))
+        failed_task.refresh_from_db()
+        self.assertEqual(failed_task.status, 'completed')
+        self.assertEqual(failed_task.error_message, '')
+        self.assertTrue(Block.objects.filter(task=failed_task).exists())

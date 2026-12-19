@@ -1,7 +1,9 @@
-from django.shortcuts import render, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.utils import timezone
+import json
 import random
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 
 from accounts.decorators import admin_required
 from .models import Block, PBFTConsensus
@@ -9,13 +11,22 @@ from .models import Block, PBFTConsensus
 
 @login_required
 def blockchain_ledger(request):
-    blocks = Block.objects.all().order_by('index')
-    total_blocks    = blocks.count()
-    verified_blocks = blocks.filter(is_verified=True).count()
+    blocks = list(Block.objects.all().order_by('index'))
+    total_blocks = len(blocks)
+    verified_blocks = sum(1 for b in blocks if b.is_verified)
+
+    chain_valid = True
+    prev_hash = '0' * 64
+    for b in blocks:
+        if b.previous_hash != prev_hash or b.hash != b.calculate_hash():
+            chain_valid = False
+        prev_hash = b.hash
+
     return render(request, 'blockchain/ledger.html', {
         'blocks':          blocks,
         'total_blocks':    total_blocks,
         'verified_blocks': verified_blocks,
+        'chain_valid':     chain_valid,
     })
 
 
@@ -23,9 +34,12 @@ def blockchain_ledger(request):
 def block_detail(request, pk):
     block            = get_object_or_404(Block, pk=pk)
     consensus_rounds = block.consensus_rounds.all()
+    hash_valid       = block.hash == block.calculate_hash()
     return render(request, 'blockchain/block_detail.html', {
         'block':            block,
         'consensus_rounds': consensus_rounds,
+        'block_data_json':  json.dumps(block.data, indent=2),
+        'hash_valid':       hash_valid,
     })
 
 

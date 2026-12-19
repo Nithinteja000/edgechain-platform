@@ -28,7 +28,14 @@
 </div>
 
 <div class="card-g">
-    <div class="sec-head">Blockchain Records</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div class="sec-head" style="margin-bottom:0;">Blockchain Records</div>
+        {% if chain_valid %}
+        <span class="bdg bdg-completed"><i class="fas fa-shield-check"></i> Chain Integrity Verified</span>
+        {% else %}
+        <span class="bdg bdg-failed"><i class="fas fa-triangle-exclamation"></i> Chain Mismatch Detected</span>
+        {% endif %}
+    </div>
     <table class="tbl">
         <thead>
             <tr>

@@ -48,6 +48,8 @@ def node_update_load(request, pk):
     node.save()
     return JsonResponse({
         'status': 'updated',
+        'node_status': node.status,
         'cpu': node.cpu_usage,
         'ram': node.ram_usage,
+        'energy': node.energy_consumption_w,
     })

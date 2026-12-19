@@ -33,3 +33,19 @@ class BlockchainTests(TestCase):
         self.client.force_login(self.admin)
         res_admin = self.client.get(reverse('blockchain:pbft'))
         self.assertEqual(res_admin.status_code, 200)
+
+    def test_ledger_and_block_detail_verify_chain_integrity(self):
+        task = Task.objects.create(user=self.user, title='Chain Check', task_type='navigation', status='processing')
+        task.status = 'completed'
+        task.latency_ms = 18.0
+        task.save()
+        block = Block.objects.get(task=task)
+
+        self.client.force_login(self.user)
+        ledger_res = self.client.get(reverse('blockchain:ledger'))
+        self.assertEqual(ledger_res.status_code, 200)
+        self.assertTrue(ledger_res.context['chain_valid'])
+
+        detail_res = self.client.get(reverse('blockchain:block_detail', args=[block.pk]))
+        self.assertEqual(detail_res.status_code, 200)
+        self.assertTrue(detail_res.context['hash_valid'])

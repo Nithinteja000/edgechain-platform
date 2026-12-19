@@ -41,11 +41,38 @@
         </div>
 
         {% if task.result_summary %}
-        <div class="card-g">
+        <div class="card-g mb-4">
             <div class="sec-head">Result Summary</div>
             <div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:10px;padding:16px;
                         font-size:.85rem;color:#94a3b8;line-height:1.7;">
                 <i class="fas fa-circle-check me-2" style="color:#34d399;"></i>{{ task.result_summary }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if task.error_message %}
+        <div class="card-g mb-4">
+            <div class="sec-head">Error Details</div>
+            <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.22);border-radius:10px;padding:16px;
+                        font-size:.85rem;color:#fca5a5;line-height:1.7;">
+                <i class="fas fa-circle-xmark me-2" style="color:#f87171;"></i>{{ task.error_message }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if task.status != 'completed' %}
+        <div class="card-g">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div>
+                    <div class="sec-head" style="margin-bottom:4px;">Edge Execution</div>
+                    <div style="font-size:.8rem;color:#94a3b8;">Offload this task to the lowest-load edge server and record verification on the blockchain.</div>
+                </div>
+                <form method="post" action="{% url 'tasks:task_retry' task.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-g btn-primary-g">
+                        <i class="fas fa-play"></i> {% if task.status == 'failed' %}Retry Task{% else %}Process &amp; Verify Now{% endif %}
+                    </button>
+                </form>
             </div>
         </div>
         {% endif %}
