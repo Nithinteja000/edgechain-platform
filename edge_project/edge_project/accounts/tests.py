@@ -36,17 +36,17 @@ class AccountsTests(TestCase):
         self.assertEqual(created.role, 'user')
 
     def test_login_redirect_by_role(self):
-        res_user = self.client.post(reverse('accounts:login'), {
-            'username': 'regularuser',
-            'password': 'StrongPassword123!',
-        })
+        get_page = self.client.get(reverse('accounts:login'))
+        self.assertEqual(get_page.status_code, 200)
+        self.assertContains(get_page, 'value="user"')
+        self.assertContains(get_page, 'value="admin"')
+        self.assertNotContains(get_page, 'name="password"')
+
+        res_user = self.client.post(reverse('accounts:login'), {'role': 'user'})
         self.assertRedirects(res_user, reverse('tasks:task_list'))
         self.client.logout()
 
-        res_admin = self.client.post(reverse('accounts:login'), {
-            'username': 'adminuser',
-            'password': 'StrongPassword123!',
-        })
+        res_admin = self.client.post(reverse('accounts:login'), {'role': 'admin'})
         self.assertRedirects(res_admin, reverse('monitoring:dashboard'))
 
     def test_profile_shows_accurate_task_counts(self):

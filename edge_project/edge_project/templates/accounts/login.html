@@ -21,30 +21,18 @@
         <!-- Card -->
         <div style="background:#12121f;border:1px solid rgba(124,58,237,.22);border-radius:16px;padding:32px;
                     box-shadow:0 24px 60px rgba(0,0,0,.5);">
-            <div style="font-size:.95rem;font-weight:700;color:#f1f5f9;margin-bottom:22px;">Sign In</div>
+            <div style="font-size:.95rem;font-weight:700;color:#f1f5f9;margin-bottom:22px;text-align:center;">Choose Portal</div>
             <form method="post">
                 {% csrf_token %}
-                <div style="margin-bottom:16px;">
-                    <label class="form-label">Username</label>
-                    {{ form.username }}
+                <div style="display:grid;gap:12px;">
+                    <button type="submit" name="role" value="user" class="btn-g btn-primary-g" style="width:100%;justify-content:center;padding:12px;font-size:.92rem;">
+                        <i class="fas fa-user"></i> User
+                    </button>
+                    <button type="submit" name="role" value="admin" class="btn-g btn-outline-g" style="width:100%;justify-content:center;padding:12px;font-size:.92rem;">
+                        <i class="fas fa-user-shield"></i> Admin
+                    </button>
                 </div>
-                <div style="margin-bottom:22px;">
-                    <label class="form-label">Password</label>
-                    {{ form.password }}
-                </div>
-                <button type="submit" class="btn-g btn-primary-g" style="width:100%;justify-content:center;padding:10px;">
-                    <i class="fas fa-right-to-bracket"></i> Sign In
-                </button>
-                {% if form.errors %}
-                <div style="margin-top:12px;color:#f87171;font-size:.78rem;text-align:center;">
-                    <i class="fas fa-triangle-exclamation me-1"></i>Invalid credentials. Try again.
-                </div>
-                {% endif %}
             </form>
-            <hr class="div-g" style="margin:20px 0;">
-            <p style="text-align:center;font-size:.8rem;color:#64748b;">
-                No account? <a href="{% url 'accounts:register' %}" style="color:#8b5cf6;font-weight:600;">Register here</a>
-            </p>
         </div>
     </div>
 </div>
